@@ -328,6 +328,18 @@ cd frontend && pnpm typecheck && pnpm build
 
 ---
 
+## ⭐ Star History
+
+<a href="https://www.star-history.com/#1994sunshine/agentscopeMap&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=1994sunshine/agentscopeMap&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=1994sunshine/agentscopeMap&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=1994sunshine/agentscopeMap&type=Date" />
+  </picture>
+</a>
+
+---
+
 ## 📄 开源协议
 
 本项目基于 [MIT License](./LICENSE) 开源。
