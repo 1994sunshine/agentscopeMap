@@ -272,7 +272,6 @@ agentscopeMap/
 │       ├── utils/               # mapActionExecutor, geoHelper, mapRegistry
 │       └── views/               # AuthPage, 3-pane MapAgentWorkspace
 ├── monitoring/                  # Prometheus scrape config & Grafana datasource provisioning
-├── docs/                        # Architecture & detailed design docs
 ├── docker-compose.yml           # PostGIS + Redis + Full-Stack + optional monitoring profile
 ├── .env.example                 # Environment variable template
 ├── README.md                    # Chinese Documentation
@@ -323,9 +322,6 @@ cd frontend && pnpm typecheck && pnpm build
 
 ---
 
-## 📚 Design Docs & License
+## 📄 License
 
-- Backend Refactor Plan: [docs/backend-refactor-plan.md](./docs/backend-refactor-plan.md)
-- Frontend Refactor Plan: [docs/frontend-refactor-plan.md](./docs/frontend-refactor-plan.md)
-- Context / Memory / Skills Design: [docs/agent-context-memory-skills-design.md](./docs/agent-context-memory-skills-design.md)
-- License: [MIT License](./LICENSE)
+This project is open-sourced under the [MIT License](./LICENSE).

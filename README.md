@@ -272,7 +272,6 @@ agentscopeMap/
 │       ├── utils/               # mapActionExecutor、geoHelper、mapRegistry
 │       └── views/               # 登录注册页、三栏地图工作台
 ├── monitoring/                  # Prometheus 抓取配置与 Grafana 数据源预置
-├── docs/                        # 架构与详细设计文档
 ├── docker-compose.yml           # PostGIS + Redis + 前后端 + 可选监控一键编排
 ├── .env.example                 # 环境变量模板
 ├── README.md                    # 中文文档
@@ -323,9 +322,6 @@ cd frontend && pnpm typecheck && pnpm build
 
 ---
 
-## 📚 设计文档与协议
+## 📄 开源协议
 
-- 后端架构方案：[docs/backend-refactor-plan.md](./docs/backend-refactor-plan.md)
-- 前端架构方案：[docs/frontend-refactor-plan.md](./docs/frontend-refactor-plan.md)
-- 上下文 / 长期记忆 / 技能设计：[docs/agent-context-memory-skills-design.md](./docs/agent-context-memory-skills-design.md)
-- 开源协议：[MIT License](./LICENSE)
+本项目基于 [MIT License](./LICENSE) 开源。
