@@ -1,0 +1,218 @@
+x-default-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5-alpine
+    container_name: agentscopemap-postgres
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: ${DB_NAME:-agentscope_map}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      TZ: Asia/Shanghai
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # 如需从宿主机直接连接数据库，可取消以下端口映射注释
+    # ports:
+    #   - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-agentscope_map}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - agentscopemap-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: agentscopemap-redis
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      TZ: Asia/Shanghai
+    command: >
+      sh -c 'if [ -n "$$REDIS_PASSWORD" ]; then
+        exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD";
+      else
+        exec redis-server --appendonly yes;
+      fi'
+    volumes:
+      - redis_data:/data
+    # 如需从宿主机直接连接 Redis，可取消以下端口映射注释
+    # ports:
+    #   - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: >
+        sh -c 'if [ -n "$$REDIS_PASSWORD" ]; then
+          redis-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG;
+        else
+          redis-cli ping | grep -q PONG;
+        fi'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - agentscopemap-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: agentscopemap-backend:latest
+    container_name: agentscopemap-backend
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 9090
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      # 容器网络内部固定指向 postgres / redis 服务名
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-agentscope_map}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      REDIS_ENABLED: ${REDIS_ENABLED:-true}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      # 大模型配置
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://coding.dashscope.aliyuncs.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-kimi-k2.5}
+      LLM_STATE_STORE: ${LLM_STATE_STORE:-jdbc}
+      LLM_MODEL_TIMEOUT_SECONDS: ${LLM_MODEL_TIMEOUT_SECONDS:-90}
+      LLM_MODEL_MAX_ATTEMPTS: ${LLM_MODEL_MAX_ATTEMPTS:-2}
+      LLM_TOOL_TIMEOUT_SECONDS: ${LLM_TOOL_TIMEOUT_SECONDS:-20}
+      LLM_TOOL_MAX_ATTEMPTS: ${LLM_TOOL_MAX_ATTEMPTS:-1}
+      LLM_STATE_CACHE_MAX_ENTRIES: ${LLM_STATE_CACHE_MAX_ENTRIES:-500}
+      LLM_STATE_CACHE_IDLE_MINUTES: ${LLM_STATE_CACHE_IDLE_MINUTES:-30}
+      # 上下文管理 / 长期记忆 / 技能配置
+      APP_CONTEXT_MAX_TURNS: ${APP_CONTEXT_MAX_TURNS:-15}
+      APP_CONTEXT_KEEP_RECENT_TURNS: ${APP_CONTEXT_KEEP_RECENT_TURNS:-4}
+      APP_CONTEXT_AUTO_COMPACT_TURNS: ${APP_CONTEXT_AUTO_COMPACT_TURNS:-8}
+      APP_CONTEXT_AUTO_COMPACT_TOKENS: ${APP_CONTEXT_AUTO_COMPACT_TOKENS:-16000}
+      APP_MEMORY_ENABLED: ${APP_MEMORY_ENABLED:-true}
+      APP_MEMORY_TOP_K: ${APP_MEMORY_TOP_K:-5}
+      APP_MEMORY_MAX_PER_USER: ${APP_MEMORY_MAX_PER_USER:-100}
+      APP_SKILLS_ENABLED: ${APP_SKILLS_ENABLED:-true}
+      # 高德地图配置
+      AMAP_API_KEY: ${AMAP_API_KEY:-}
+      AMAP_BASE_URL: ${AMAP_BASE_URL:-https://restapi.amap.com/}
+      AMAP_SOURCE: ${AMAP_SOURCE:-ts_mcp}
+      AMAP_COORD_CONVERT_TO_WGS84: ${AMAP_COORD_CONVERT_TO_WGS84:-true}
+      # Sa-Token JWT 鉴权与限流
+      SA_TOKEN_JWT_SECRET: ${SA_TOKEN_JWT_SECRET:-change-this-to-a-strong-random-secret-in-production}
+      SA_TOKEN_TIMEOUT_SECONDS: ${SA_TOKEN_TIMEOUT_SECONDS:-604800}
+      APP_RATE_LIMIT_ENABLED: ${APP_RATE_LIMIT_ENABLED:-true}
+      APP_RATE_LIMIT_CHAT_PER_MINUTE: ${APP_RATE_LIMIT_CHAT_PER_MINUTE:-20}
+      # 日志配置（容器内写入 /app/logs，并持久化挂载至宿主机 ./logs/backend）
+      LOG_PATH: /app/logs
+      LOG_MAX_FILE_SIZE: ${LOG_MAX_FILE_SIZE:-50MB}
+      LOG_MAX_HISTORY_DAYS: ${LOG_MAX_HISTORY_DAYS:-14}
+      LOG_TOTAL_SIZE_CAP: ${LOG_TOTAL_SIZE_CAP:-2GB}
+    volumes:
+      - ./logs/backend:/app/logs
+    ports:
+      - "${SERVER_PORT:-9090}:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9090/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+    networks:
+      - agentscopemap-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_DEFAULT_MAP_LNG: ${VITE_DEFAULT_MAP_LNG:-121.495316}
+        VITE_DEFAULT_MAP_LAT: ${VITE_DEFAULT_MAP_LAT:-31.241910}
+        VITE_DEFAULT_MAP_ZOOM: ${VITE_DEFAULT_MAP_ZOOM:-12}
+        VITE_TIANDITU_TK: ${VITE_TIANDITU_TK:-}
+        VITE_CUSTOM_STYLE_URL: ${VITE_CUSTOM_STYLE_URL:-}
+    image: agentscopemap-frontend:latest
+    container_name: agentscopemap-frontend
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_UPSTREAM: http://backend:9090
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz || exit 1"]
+      interval: 20s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    networks:
+      - agentscopemap-net
+
+  # 可选监控栈：通过 `docker compose --profile monitoring up -d` 按需启用
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: agentscopemap-prometheus
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    logging: *default-logging
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "${PROMETHEUS_PORT:-9091}:9090"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - agentscopemap-net
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: agentscopemap-grafana
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    logging: *default-logging
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - agentscopemap-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  agentscopemap-net:
+    driver: bridge

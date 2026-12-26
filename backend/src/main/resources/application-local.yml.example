@@ -1,0 +1,31 @@
+# Copy this file to application-local.yml (gitignored) and fill in local credentials,
+# or provide environment variables from root .env.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/agentscope_map
+    username: postgres
+    password: your-postgres-password
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ""
+
+llm:
+  provider: openai
+  base-url: https://coding.dashscope.aliyuncs.com/v1
+  api-key: your-llm-api-key-here
+  model: kimi-k2.5
+
+amap:
+  api-key: your-amap-api-key-here
+  coord-convert-to-wgs84: true
+
+sa-token:
+  jwt-secret-key: replace-with-strong-random-jwt-secret-key
+  timeout: 604800
+
+app:
+  rate-limit:
+    enabled: true
+    chat-per-minute: 20

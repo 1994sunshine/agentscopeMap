@@ -1,0 +1,159 @@
+# 敏感凭证请通过环境变量或 application-local.yml（已 gitignore）注入
+server:
+  port: ${SERVER_PORT:9090}
+
+spring:
+  application:
+    name: agentscope-map-backend
+  threads:
+    virtual:
+      enabled: true # 开启 Java 21 虚拟线程支撑并发 SSE 与外部 I/O
+  mvc:
+    async:
+      request-timeout: 300000 # SSE 异步超时（ms）
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:agentscope_map}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 10000 # 获取连接最大等待时间（ms）
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      stat-view-servlet:
+        enabled: ${DRUID_STAT_ENABLED:false} # 生产默认关闭监控页防未授权访问
+      web-stat-filter:
+        enabled: false # 避免拦截 SSE 异步流
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 2000 # 超过 2s 记录慢 SQL 日志
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true} # 自动执行 db/migration SQL 迁移
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+      connect-timeout: 2000ms
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Sa-Token：JWT + Redis 持久层多用户鉴权
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: ${SA_TOKEN_TIMEOUT_SECONDS:604800} # 默认 7 天
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false # 多端独立令牌，支持登出即时吊销
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET:agentscope-map-dev-jwt-secret-change-in-prod-2026} # 生产必填
+  is-read-cookie: false
+  is-read-body: false
+  is-read-header: true
+  is-print: false
+
+# 业务自定义配置
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
+  redis:
+    enabled: ${REDIS_ENABLED:true} # false 时缓存/限流/鉴权自动降级内存模式
+  rate-limit:
+    enabled: ${APP_RATE_LIMIT_ENABLED:true}
+    chat-per-minute: ${APP_RATE_LIMIT_CHAT_PER_MINUTE:20} # 单用户每分钟对话上限
+  sse:
+    timeout-ms: 300000
+    heartbeat-interval-seconds: 15 # 心跳保活间隔（s）
+    artifact-offload-bytes: 204800 # 超过 200KB 自动转存产物按需拉取
+  context:
+    max-turns: ${APP_CONTEXT_MAX_TURNS:15} # 单会话最大轮次硬上限
+    keep-recent-turns: ${APP_CONTEXT_KEEP_RECENT_TURNS:4} # 压缩时保留最近完整轮次
+    auto-compact-turn-threshold: ${APP_CONTEXT_AUTO_COMPACT_TURNS:8} # 自动压缩轮次阈值
+    auto-compact-token-threshold: ${APP_CONTEXT_AUTO_COMPACT_TOKENS:16000} # 自动压缩 Token 阈值
+    max-tool-result-chars-in-history: 600 # 早期工具输出截断字符数
+  memory:
+    enabled: ${APP_MEMORY_ENABLED:true}
+    top-k: ${APP_MEMORY_TOP_K:5} # 每轮自动召回条数
+    max-per-user: ${APP_MEMORY_MAX_PER_USER:100} # 单用户最大记忆条数
+    max-inject-chars: 1200 # 注入提示词字符上限
+    # TODO(Embedding): 二期在此扩展向量检索配置（embedding.*）
+  skills:
+    enabled: ${APP_SKILLS_ENABLED:true}
+    classpath-dir: skills # 内置 SKILL.md 目录
+  logging:
+    max-file-size: ${LOG_MAX_FILE_SIZE:50MB} # 单日志文件切分阈值
+    max-history-days: ${LOG_MAX_HISTORY_DAYS:14} # 常规日志保留天数
+    total-size-cap: ${LOG_TOTAL_SIZE_CAP:2GB} # 归档日志总容量上限
+
+# 大模型与 AgentScope 配置
+llm:
+  provider: ${LLM_PROVIDER:openai} # openai / dashscope
+  base-url: ${LLM_BASE_URL:https://coding.dashscope.aliyuncs.com/v1}
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:kimi-k2.5}
+  temperature: ${LLM_TEMPERATURE:0.3}
+  max-tokens: ${LLM_MAX_TOKENS:4096}
+  max-iters: ${LLM_MAX_ITERS:10} # 单轮 ReAct 最大推理步数
+  enable-thinking: ${LLM_ENABLE_THINKING:false}
+  state-store: ${LLM_STATE_STORE:jdbc} # jdbc（默认）/ memory
+  model-timeout-seconds: ${LLM_MODEL_TIMEOUT_SECONDS:90} # 单次模型调用超时（s）
+  model-max-attempts: ${LLM_MODEL_MAX_ATTEMPTS:2} # 模型调用最大尝试次数（含退避重试）
+  tool-timeout-seconds: ${LLM_TOOL_TIMEOUT_SECONDS:20} # 单次工具执行超时（s）
+  tool-max-attempts: ${LLM_TOOL_MAX_ATTEMPTS:1}
+  state-cache-max-entries: ${LLM_STATE_CACHE_MAX_ENTRIES:500} # 单例 Agent 内存槽位上限
+  state-cache-idle-minutes: ${LLM_STATE_CACHE_IDLE_MINUTES:30} # 空闲槽位驱逐周期（min）
+
+# 高德地图 REST API 配置
+amap:
+  api-key: ${AMAP_API_KEY:}
+  base-url: ${AMAP_BASE_URL:https://restapi.amap.com/}
+  source: ${AMAP_SOURCE:ts_mcp}
+  coord-convert-to-wgs84: ${AMAP_COORD_CONVERT_TO_WGS84:true} # GCJ-02 <-> WGS84 自动纠偏
+  connect-timeout-ms: 5000
+  read-timeout-ms: 15000
+
+logging:
+  file:
+    path: ${LOG_PATH:./logs} # 本地默认 ./logs，Docker 镜像默认 /app/logs
+  level:
+    com.hkc.agentmap: INFO
+    io.agentscope: INFO
