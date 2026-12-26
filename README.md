@@ -19,6 +19,11 @@
 
 [简介](#-简介) · [核心特性](#-核心特性) · [系统架构](#-系统架构) · [内置工具](#-内置工具) · [技术栈](#-技术栈) · [快速开始](#-快速开始) · [环境变量](#-环境变量) · [接口契约](#-接口契约)
 
+<br />
+<br />
+
+<img src="./assets/preview-workspace.webp" alt="AgentScopeMap 工作台界面预览" width="100%" />
+
 </div>
 
 ---
@@ -272,6 +277,7 @@ agentscopeMap/
 │       ├── utils/               # mapActionExecutor、geoHelper、mapRegistry
 │       └── views/               # 登录注册页、三栏地图工作台
 ├── monitoring/                  # Prometheus 抓取配置与 Grafana 数据源预置
+├── assets/                      # README 界面预览图
 ├── docker-compose.yml           # PostGIS + Redis + 前后端 + 可选监控一键编排
 ├── .env.example                 # 环境变量模板
 ├── README.md                    # 中文文档

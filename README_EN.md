@@ -19,6 +19,11 @@
 
 [Overview](#-overview) · [Key Features](#-key-features) · [Architecture](#-architecture) · [Built-in Tools](#-built-in-tools) · [Tech Stack](#-tech-stack) · [Quick Start](#-quick-start) · [Environment Variables](#-environment-variables) · [API Contract](#-api-contract)
 
+<br />
+<br />
+
+<img src="./assets/preview-workspace.webp" alt="AgentScopeMap Workspace Preview" width="100%" />
+
 </div>
 
 ---
@@ -272,6 +277,7 @@ agentscopeMap/
 │       ├── utils/               # mapActionExecutor, geoHelper, mapRegistry
 │       └── views/               # AuthPage, 3-pane MapAgentWorkspace
 ├── monitoring/                  # Prometheus scrape config & Grafana datasource provisioning
+├── assets/                      # README workspace preview assets
 ├── docker-compose.yml           # PostGIS + Redis + Full-Stack + optional monitoring profile
 ├── .env.example                 # Environment variable template
 ├── README.md                    # Chinese Documentation
