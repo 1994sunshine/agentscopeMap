@@ -328,6 +328,14 @@ cd frontend && pnpm typecheck && pnpm build
 
 ---
 
+## 📚 学习资源
+
+如果想系统了解本项目底层所用的 **AgentScope Java**（`ReActAgent`、工具封装、记忆与技能等核心机制），推荐参考：
+
+- **AgentScope Java 第三方系统教程**：[ybak/ai-tutorial — AgentScope Java 教程](https://github.com/ybak/ai-tutorial/blob/main/books/agentscope-java/README.md) — 面向 Java 开发者的 AgentScope 实战与体系化学习资料。
+
+---
+
 ## ⭐ Star History
 
 <a href="https://www.star-history.com/#1994sunshine/agentscopeMap&Date">

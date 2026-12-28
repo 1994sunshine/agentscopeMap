@@ -328,6 +328,14 @@ cd frontend && pnpm typecheck && pnpm build
 
 ---
 
+## 📚 Learning Resources
+
+New to **AgentScope Java**? These resources are helpful for understanding the underlying `ReActAgent`, tools, memory, and skills architecture used in this project:
+
+- **AgentScope Java Systematic Tutorial (Community / 3rd-Party)**: [ybak/ai-tutorial — AgentScope Java Book](https://github.com/ybak/ai-tutorial/blob/main/books/agentscope-java/README.md) — A hands-on, structured guide to learning and building Java AI agents with AgentScope.
+
+---
+
 ## ⭐ Star History
 
 <a href="https://www.star-history.com/#1994sunshine/agentscopeMap&Date">
