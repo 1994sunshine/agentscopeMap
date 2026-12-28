@@ -2,7 +2,7 @@
 name: trip-planner
 description: 行程与景点串联规划技能：适用于一日游、多日游、周末游玩路线安排，综合天气、高分景点筛选、防绕路测距与路线绘制。
 displayName: 行程规划
-examplePrompt: 帮我规划一个杭州西湖周边一日游行程，顺便看看天气和交通路线
+examplePrompt: 帮我规划一个上海陆家嘴与外滩周边一日游行程，顺便看看天气和交通路线
 ---
 
 # 行程规划工作流（trip-planner）

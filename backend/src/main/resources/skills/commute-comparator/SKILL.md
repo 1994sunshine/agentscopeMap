@@ -2,7 +2,7 @@
 name: commute-comparator
 description: 多模式出行与通勤方案对比技能：并行对比驾车、公交地铁、骑行与步行耗时及费用，结合天气给出最优出行推荐并在地图绘制推荐路线。
 displayName: 出行对比
-examplePrompt: 对比一下从杭州东站到西湖湖滨银泰开车、坐地铁和骑车分别要多久
+examplePrompt: 对比一下从东方明珠塔到上海虹桥站开车、坐地铁和骑车分别要多久
 ---
 
 # 多模式出行对比工作流（commute-comparator）

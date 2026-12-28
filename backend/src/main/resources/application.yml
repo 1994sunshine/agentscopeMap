@@ -155,5 +155,5 @@ logging:
   file:
     path: ${LOG_PATH:./logs} # 本地默认 ./logs，Docker 镜像默认 /app/logs
   level:
-    com.hkc.agentmap: INFO
+    com.agentscopemap: INFO
     io.agentscope: INFO

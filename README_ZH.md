@@ -250,7 +250,7 @@ agentscopeMap/
 ├── backend/                     # Spring Boot 3.5 + AgentScope 2.1
 │   ├── Dockerfile               # 多阶段 Maven + JDK 21 后端镜像
 │   └── src/main/
-│       ├── java/com/hkc/agentmap/
+│       ├── java/com/agentscopemap/
 │       │   ├── agent/           # 单例 ReActAgent 工厂、动态提示词中间件、流式执行、SSE 桥接、上下文压缩
 │       │   ├── client/          # 高德 REST API 客户端
 │       │   ├── config/          # Sa-Token、Druid/MyBatis-Plus、AgentScope、Redis 取消广播、线程池、CORS

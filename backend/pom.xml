@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.hkc</groupId>
+    <groupId>com.agentscopemap</groupId>
     <artifactId>agentscope-map-backend</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>AgentScopeMap Backend</name>

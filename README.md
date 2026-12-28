@@ -250,7 +250,7 @@ agentscopeMap/
 ├── backend/                     # Spring Boot 3.5 + AgentScope 2.1
 │   ├── Dockerfile               # Multi-stage Maven + JDK 21 backend image
 │   └── src/main/
-│       ├── java/com/hkc/agentmap/
+│       ├── java/com/agentscopemap/
 │       │   ├── agent/           # Singleton ReActAgent factory, dynamic prompt middleware, streaming, SSE bridge, compaction
 │       │   ├── client/          # Amap REST API client
 │       │   ├── config/          # Sa-Token, Druid/MyBatis-Plus, AgentScope, Redis cancel Pub/Sub, executors, CORS
