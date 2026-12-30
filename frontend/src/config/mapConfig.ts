@@ -47,8 +47,8 @@ const CARTO_DARK_MATTER_STYLE: StyleSpecification = {
   ],
 };
 
-/** 暗色模式自动联动的默认暗夜底图 ID */
-export const DARK_THEME_BASEMAP_ID = 'carto-dark-matter';
+/** 暗色模式自动联动的默认暗夜底图 ID（OpenFreeMap 官方免 Key 暗色矢量底图） */
+export const DARK_THEME_BASEMAP_ID = 'openfreemap-dark';
 
 /** Carto Voyager 栅格街道底图样式（免 Key，弱网兜底） */
 const CARTO_VOYAGER_STYLE: StyleSpecification = {
@@ -153,6 +153,13 @@ const buildBasemapOptions = (): BasemapOption[] => {
       description: '清新浅色矢量底图，突出规划地块与路径覆盖物',
       tag: '矢量',
       style: 'https://tiles.openfreemap.org/styles/bright',
+    },
+    {
+      id: 'openfreemap-dark',
+      name: 'OpenFreeMap 暗夜',
+      description: '免 Key 开源暗色矢量底图，深色模式下突出路线与热点标注',
+      tag: '暗色',
+      style: 'https://tiles.openfreemap.org/styles/fiord',
     },
     {
       id: 'carto-dark-matter',

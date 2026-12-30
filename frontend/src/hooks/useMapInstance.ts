@@ -126,7 +126,10 @@ export function useMapInstance(containerRef: React.RefObject<HTMLDivElement | nu
       }
 
       const target = getBasemapById(nextBasemapId);
-      const savedOverlays = mapRegistry.getOverlayActions();
+      // 切换底图时保留点/线/面等业务覆盖物，但跳过针对旧底图调色的 UPDATE_LAYER_STYLE，避免浅色定制样式污染暗夜底图
+      const savedOverlays = mapRegistry
+        .getOverlayActions()
+        .filter((action) => action.type !== 'UPDATE_LAYER_STYLE');
       dispatch(setBasemapId(nextBasemapId));
 
       map.setStyle(target.style);

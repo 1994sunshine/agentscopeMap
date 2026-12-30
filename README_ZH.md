@@ -41,8 +41,8 @@
 
 ## ✨ 核心特性
 
-- **双主题极简工作台**：参考 Antigravity（浅色瓷白）× Codex（深色石墨）设计语言，支持一键切换浅/深主题并自动联动 **Carto 暗夜石墨** 与浅色底图；内置毛玻璃地图 HUD、一体化悬浮输入卡片与可折叠竖向工具执行轨迹。
-- **多底图与覆盖物重放**：基于 MapLibre GL v5，内置 5 套免 Key 底图（OpenFreeMap 矢量/简约白、Carto 暗夜石墨、Carto Voyager、OSM），支持扩展天地图与自定义样式；多步 POI 检索支持 `append` 叠加渲染与坐标参数自愈，切换底图或历史会话时自动重放 AI 覆盖物。
+- **双主题极简工作台**：参考 Antigravity（浅色瓷白）× Codex（深色石墨）设计语言，支持一键切换浅/深主题并自动联动 **OpenFreeMap 暗夜矢量（Fiord）** 与浅色底图；内置毛玻璃地图 HUD、一体化悬浮输入卡片与可折叠竖向工具执行轨迹。
+- **多底图与覆盖物重放**：基于 MapLibre GL v5，内置多套免 Key 底图（OpenFreeMap 矢量/简约白/暗夜、Carto 暗夜/Voyager、OSM），支持扩展天地图与自定义样式；多步 POI 检索支持 `append` 叠加渲染与坐标参数自愈，切换底图或历史会话时自动重放 AI 覆盖物。
 - **流式智能体与上下文管理**：Java 21 虚拟线程 + 原生 `JdkHttpTransport` 驱动单例复用 `ReActAgent`（内置有界 LRU/空闲状态槽位驱逐、`ExecutionConfig` 超时与指数退避重试），支持思考/正文分流、跨实例任务中止（`/cancel` + Redis Pub/Sub）、重启自动恢复僵尸会话、PostgreSQL `JdbcAgentStateStore` 持久化、单会话 15 轮硬上限、自动滑窗摘要压缩与保真手动压缩。
 - **跨会话长期记忆**：按 `user_id` 强隔离的 PostgreSQL 结构化记忆（常用地点、出行偏好、收藏事实），支持相关性门控召回、异步批量命中统计、Agent 工具受控写入及前端「我的记忆」抽屉管理（已预留二期 Embedding + pgvector 扩展接口）。
 - **内置地图技能（Skills）**：基于 AgentScope `ClasspathSkillRepository` + `DynamicSkillMiddleware`（显式禁用代码执行，单轮技能限定由原生 `SkillFilter` 驱动），内置 `around-scout`（周边选址调研）、`commute-comparator`（多模式出行对比）、`trip-planner`（行程规划），支持自动按需激活或前端点选。
